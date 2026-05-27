@@ -10,6 +10,7 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  MapPin,
   Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -30,10 +31,16 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
+import { LessonTimeline, type TopicPeekKind } from "@/components/lesson-timeline";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Course, Lesson } from "@/lib/syllabus";
+
+type TopicTransition = {
+  topicTitle: string;
+  prevTopicTitle: string | null;
+};
 
 type CompleteLessonOutput = {
   ok: boolean;
@@ -41,6 +48,15 @@ type CompleteLessonOutput = {
   lessonTitle?: string;
   courseId?: string;
   reason?: string;
+  error?: string;
+};
+
+type SetCurrentTopicOutput = {
+  ok: boolean;
+  lessonId?: string;
+  topicId?: string;
+  topicTitle?: string;
+  reason?: string | null;
   error?: string;
 };
 
@@ -60,6 +76,26 @@ function findCompletionPart(messages: UIMessage[]): {
         const output = toolPart.output as CompleteLessonOutput;
         if (output?.ok) {
           return { output, toolCallId: toolPart.toolCallId };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function findLatestTopicId(messages: UIMessage[]): string | null {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i];
+    if (msg.role !== "assistant") continue;
+    for (let j = msg.parts.length - 1; j >= 0; j--) {
+      const toolPart = msg.parts[j] as ToolUIPart;
+      if (
+        toolPart.type === "tool-set_current_topic" &&
+        toolPart.state === "output-available"
+      ) {
+        const output = toolPart.output as SetCurrentTopicOutput;
+        if (output?.ok && output.topicId) {
+          return output.topicId;
         }
       }
     }
@@ -103,6 +139,57 @@ export function LessonChat({
   const isComplete = isAlreadyCompleted || completion !== null;
   const isStreaming = status === "submitted" || status === "streaming";
 
+  const currentTopicId = useMemo(() => {
+    const fromMessages = findLatestTopicId(messages);
+    if (fromMessages) return fromMessages;
+    if (isAlreadyCompleted && lesson.topics.length > 0) {
+      return lesson.topics[lesson.topics.length - 1].id;
+    }
+    return lesson.topics[0]?.id ?? null;
+  }, [messages, lesson.topics, isAlreadyCompleted]);
+
+  const topicTransitionsByCallId = useMemo(() => {
+    const map = new Map<string, TopicTransition>();
+    let prevTitle: string | null = null;
+    for (const msg of messages) {
+      if (msg.role !== "assistant") continue;
+      for (const part of msg.parts) {
+        const tp = part as ToolUIPart;
+        if (
+          tp.type === "tool-set_current_topic" &&
+          tp.state === "output-available"
+        ) {
+          const out = tp.output as SetCurrentTopicOutput;
+          if (out?.ok && out.topicTitle) {
+            map.set(tp.toolCallId, {
+              topicTitle: out.topicTitle,
+              prevTopicTitle: prevTitle,
+            });
+            prevTitle = out.topicTitle;
+          }
+        }
+      }
+    }
+    return map;
+  }, [messages]);
+
+  const handlePeekTopic = useCallback(
+    (topicId: string, kind: TopicPeekKind) => {
+      if (kind === "recap") {
+        const matches = document.querySelectorAll(
+          `[data-topic-anchor="${CSS.escape(topicId)}"]`
+        );
+        const target = matches[matches.length - 1] as HTMLElement | undefined;
+        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      const topic = lesson.topics.find((t) => t.id === topicId);
+      if (!topic) return;
+      setInput(`Quick preview — what will we cover in "${topic.title}"?`);
+    },
+    [lesson.topics]
+  );
+
   useEffect(() => {
     if (!completion) return;
     const key = completion.toolCallId;
@@ -139,6 +226,12 @@ export function LessonChat({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <LessonHeader course={course} lesson={lesson} />
+      <LessonTimeline
+        lesson={lesson}
+        currentTopicId={currentTopicId}
+        onPeekTopic={handlePeekTopic}
+        disabled={isStreaming || isComplete}
+      />
 
       <Conversation className="min-h-0 flex-1">
         <ConversationContent className="mx-auto w-full max-w-3xl gap-6 px-6 py-8">
@@ -150,7 +243,11 @@ export function LessonChat({
             />
           ) : (
             messages.map((message) => (
-              <MessageView key={message.id} message={message} />
+              <MessageView
+                key={message.id}
+                message={message}
+                topicTransitionsByCallId={topicTransitionsByCallId}
+              />
             ))
           )}
 
@@ -245,7 +342,13 @@ function LessonHeader({ course, lesson }: { course: Course; lesson: Lesson }) {
   );
 }
 
-function MessageView({ message }: { message: UIMessage }) {
+function MessageView({
+  message,
+  topicTransitionsByCallId,
+}: {
+  message: UIMessage;
+  topicTransitionsByCallId: Map<string, TopicTransition>;
+}) {
   return (
     <Message from={message.role}>
       <MessageContent
@@ -279,6 +382,44 @@ function MessageView({ message }: { message: UIMessage }) {
                 Checking the mastery outcomes…
               </div>
             );
+          }
+          if (part.type === "tool-set_current_topic") {
+            const toolPart = part as ToolUIPart;
+            if (toolPart.state === "output-available") {
+              const output = toolPart.output as SetCurrentTopicOutput;
+              if (!output?.ok || !output.topicTitle || !output.topicId) {
+                return null;
+              }
+              const transition = topicTransitionsByCallId.get(
+                toolPart.toolCallId
+              );
+              const prevTitle = transition?.prevTopicTitle ?? null;
+              return (
+                <div
+                  key={i}
+                  data-topic-anchor={output.topicId}
+                  className="tutor-pop-in scroll-mt-32 flex flex-wrap items-center gap-1.5"
+                >
+                  {prevTitle && (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11px] font-medium text-success">
+                        <CheckCircle2 className="size-3" />
+                        Just covered: {prevTitle}
+                      </span>
+                      <ArrowRight
+                        className="size-3 text-muted-foreground/70"
+                        aria-hidden
+                      />
+                    </>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/5 px-3 py-1 text-[11px] font-medium text-brand">
+                    <MapPin className="size-3" />
+                    Now: {output.topicTitle}
+                  </span>
+                </div>
+              );
+            }
+            return null;
           }
           return null;
         })}

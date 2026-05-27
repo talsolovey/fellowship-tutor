@@ -10,7 +10,50 @@
         "Declare variables and explain Python's dynamic typing",
         "Distinguish between int, float, str, and bool",
         "Convert between types using int(), float(), str(), and bool()"
-      ]
+      ],
+      "topics": [
+        {
+          "id": "py101-01-t1-naming",
+          "title": "Naming things",
+          "summary": "Using = to assign a value to a name, and what makes a good variable name.",
+          "minutes": 3,
+          "requirements": [
+            "Basic typing on a keyboard",
+            "What a value is (a number, a piece of text)"
+          ]
+        },
+        {
+          "id": "py101-01-t2-dynamic-typing",
+          "title": "Dynamic typing",
+          "summary": "Python figures out the type from the value — you don't declare it.",
+          "minutes": 3,
+          "requirements": [
+            "Comfort with the assignment operator =",
+            "Awareness that other languages make you declare types (helpful context, not required)"
+          ]
+        },
+        {
+          "id": "py101-01-t3-primitive-types",
+          "title": "The four core types",
+          "summary": "int, float, str, and bool — what each one is for and how to spot them.",
+          "minutes": 4,
+          "requirements": [
+            "Recognising decimal numbers vs whole numbers",
+            "Knowing that text in quotes is a string"
+          ]
+        },
+        {
+          "id": "py101-01-t4-type-conversion",
+          "title": "Converting between types",
+          "summary": "Using int(), float(), str(), and bool() to coerce one type into another.",
+          "minutes": 5,
+          "requirements": [
+            "Can name the four core types",
+            "Calling a function with parentheses, e.g. print(x)"
+          ]
+        }
+      ],
+      "recap": "### Variables and types — quick reference\n\n**Assignment**\n```python\nname = \"Ada\"\nage = 36\n```\nThe variable is a label bound to a value, not a typed box.\n\n**Dynamic typing.** Python infers the type from the value. No declarations; you can reassign to a different type:\n```python\nx = 5       # int\nx = \"hi\"    # str\n```\n\n**The four core types**\n\n- `int` — whole numbers: `42`, `-7`\n- `float` — decimals: `3.14`, `2.0`\n- `str` — text in quotes: `\"hello\"`, `'world'`\n- `bool` — `True` or `False`\n\n**Type conversion**\n```python\nint(\"42\")     # 42\nfloat(\"3.5\")  # 3.5\nstr(7)        # \"7\"\nbool(0)       # False\nbool(\"hi\")    # True\n```\n\n**Common gotcha:** `/` in Python 3 always returns a float (`4 / 2 == 2.0`). Use `//` for integer division."
     },
     {
       "id": "py101-02-control-flow",
@@ -19,7 +62,50 @@
         "Write conditional expressions using comparison and logical operators",
         "Branch program flow with if / elif / else",
         "Recognise truthiness rules for common Python values"
-      ]
+      ],
+      "topics": [
+        {
+          "id": "py101-02-t1-comparisons",
+          "title": "Comparison operators",
+          "summary": "==, !=, <, >, <=, >= and the boolean values they produce.",
+          "minutes": 3,
+          "requirements": [
+            "Knowing what True and False are",
+            "Comfort with variables holding numbers and strings"
+          ]
+        },
+        {
+          "id": "py101-02-t2-logical-operators",
+          "title": "and, or, not",
+          "summary": "Combining boolean expressions to ask compound questions.",
+          "minutes": 4,
+          "requirements": [
+            "Can write a single comparison like x > 3",
+            "Understands that a comparison evaluates to True or False"
+          ]
+        },
+        {
+          "id": "py101-02-t3-if-elif-else",
+          "title": "Branching with if / elif / else",
+          "summary": "Running different blocks of code depending on which condition holds.",
+          "minutes": 6,
+          "requirements": [
+            "Can read a boolean expression",
+            "Aware that Python uses indentation to mark blocks"
+          ]
+        },
+        {
+          "id": "py101-02-t4-truthiness",
+          "title": "Truthiness",
+          "summary": "Why 0, '', [], and None are falsy, and everything else is truthy.",
+          "minutes": 5,
+          "requirements": [
+            "Knows what the four core types look like (int, float, str, bool)",
+            "Has used if at least once"
+          ]
+        }
+      ],
+      "recap": "### Control flow — quick reference\n\n**Comparisons** return `True` or `False`:\n```python\n3 < 5        # True\n\"a\" == \"A\"   # False\nscore != 0   # True if score is anything other than zero\n```\n\n**Logical operators** combine booleans:\n```python\nage >= 18 and has_id\nis_admin or is_owner\nnot banned\n```\n\n**`if / elif / else`** — only the first matching branch runs:\n```python\nif score >= 90:\n    grade = \"A\"\nelif score >= 70:\n    grade = \"B\"\nelse:\n    grade = \"C\"\n```\n\n**Truthiness.** These values are **falsy**:\n\n- `False`, `None`\n- `0`, `0.0`\n- `\"\"` (empty string)\n- `[]`, `{}`, `()` (empty collections)\n\nEverything else is truthy. So `if items:` is the idiomatic way to ask \"is this list non-empty?\""
     },
     {
       "id": "py101-03-loops",
@@ -28,7 +114,50 @@
         "Iterate over sequences with a for loop using range() and enumerate()",
         "Use a while loop with a correct exit condition",
         "Apply break and continue to control loop execution"
-      ]
+      ],
+      "topics": [
+        {
+          "id": "py101-03-t1-for-loop",
+          "title": "The for loop",
+          "summary": "Doing something once for each item in a sequence.",
+          "minutes": 5,
+          "requirements": [
+            "Knows what a list or string is, at a glance",
+            "Comfort reading an indented block"
+          ]
+        },
+        {
+          "id": "py101-03-t2-range-enumerate",
+          "title": "range() and enumerate()",
+          "summary": "Two helpers that make for loops do most of the work in real programs.",
+          "minutes": 5,
+          "requirements": [
+            "Can write a basic for loop over a list",
+            "Knows how to call a function with arguments"
+          ]
+        },
+        {
+          "id": "py101-03-t3-while-loop",
+          "title": "The while loop",
+          "summary": "Looping until a condition becomes false — and avoiding infinite loops.",
+          "minutes": 7,
+          "requirements": [
+            "Comfort with boolean expressions (if / elif / else)",
+            "Knows the difference between = and =="
+          ]
+        },
+        {
+          "id": "py101-03-t4-break-continue",
+          "title": "break and continue",
+          "summary": "Two keywords to cut a loop short or skip to the next iteration.",
+          "minutes": 5,
+          "requirements": [
+            "Has written both a for and a while loop",
+            "Comfort tracing a loop step by step in your head"
+          ]
+        }
+      ],
+      "recap": "### Loops — quick reference\n\n**`for` loop** — runs once per item:\n```python\nfor name in [\"Ada\", \"Linus\", \"Margaret\"]:\n    print(name)\n```\n\n**`range(stop)`, `range(start, stop)`, `range(start, stop, step)`**:\n```python\nfor i in range(5):        # 0, 1, 2, 3, 4\n    ...\nfor i in range(2, 8, 2):  # 2, 4, 6\n    ...\n```\n\n**`enumerate(seq)`** when you need both the index and the value:\n```python\nfor i, name in enumerate(names):\n    print(i, name)\n```\n\n**`while` loop** — runs as long as the condition holds:\n```python\nbalance = 100\nwhile balance > 0:\n    balance -= 10\n```\nAlways make sure the condition can become `False`, or you have an infinite loop.\n\n**`break` and `continue`**\n```python\nfor n in numbers:\n    if n < 0:\n        continue   # skip negatives\n    if n > 100:\n        break      # stop entirely\n    process(n)\n```"
     },
     {
       "id": "py101-04-functions",
@@ -37,7 +166,50 @@
         "Define functions with positional, keyword, and default arguments",
         "Return values and understand the difference between return and print",
         "Explain local vs enclosing vs global scope in plain language"
-      ]
+      ],
+      "topics": [
+        {
+          "id": "py101-04-t1-defining",
+          "title": "Defining a function",
+          "summary": "Using def to give a chunk of code a name you can call later.",
+          "minutes": 5,
+          "requirements": [
+            "Has called a function like print() or len()",
+            "Comfort with indentation"
+          ]
+        },
+        {
+          "id": "py101-04-t2-arguments",
+          "title": "Arguments: positional, keyword, default",
+          "summary": "Three ways to pass values into a function and how Python picks them up.",
+          "minutes": 7,
+          "requirements": [
+            "Can define a no-argument function",
+            "Comfort with variables holding different types"
+          ]
+        },
+        {
+          "id": "py101-04-t3-return-vs-print",
+          "title": "return vs print",
+          "summary": "The difference between producing a value and displaying one — the most common Python confusion.",
+          "minutes": 6,
+          "requirements": [
+            "Has defined and called a function with arguments",
+            "Knows what print() does"
+          ]
+        },
+        {
+          "id": "py101-04-t4-scope",
+          "title": "Scope: local, enclosing, global",
+          "summary": "Why a variable defined inside a function is invisible outside it.",
+          "minutes": 7,
+          "requirements": [
+            "Can define a function with parameters",
+            "Comfort with the difference between return and print"
+          ]
+        }
+      ],
+      "recap": "### Functions and scope — quick reference\n\n**Defining a function**\n```python\ndef greet(name):\n    return f\"Hello, {name}\"\n```\n\n**Three ways to pass arguments**\n```python\ndef book(room, nights=1, breakfast=False):\n    ...\n\nbook(\"A1\")                                # positional\nbook(\"A1\", nights=3)                      # keyword\nbook(\"A1\", nights=2, breakfast=True)      # both\n```\nDefaults make arguments optional. Keyword arguments make the call site readable.\n\n**`return` vs `print`**\n```python\ndef square(n):\n    return n * n         # produces a value\n\nx = square(4)            # x is 16\nprint(square(4))         # prints 16\n```\n`return` hands a value back to the caller. `print` shows text on the screen and returns `None`.\n\n**Scope (LEGB)** — Python looks up names in this order:\n\n1. **Local** — inside the current function\n2. **Enclosing** — outer function (if nested)\n3. **Global** — module level\n4. **Built-in** — `print`, `len`, etc.\n\nA variable created inside a function is gone when the function returns."
     },
     {
       "id": "py101-05-collections",
@@ -46,7 +218,50 @@
         "Create and mutate lists and dictionaries",
         "Access items by index and by key, and iterate over both",
         "Write a basic list comprehension and explain when to prefer it over a for loop"
-      ]
+      ],
+      "topics": [
+        {
+          "id": "py101-05-t1-lists",
+          "title": "Lists",
+          "summary": "Creating ordered collections, indexing with [], and mutating them.",
+          "minutes": 6,
+          "requirements": [
+            "Knows the four core types (int, float, str, bool)",
+            "Comfort with for loops"
+          ]
+        },
+        {
+          "id": "py101-05-t2-dicts",
+          "title": "Dictionaries",
+          "summary": "Key-value pairs — looking things up by name instead of position.",
+          "minutes": 6,
+          "requirements": [
+            "Comfort with lists and indexing",
+            "Knows strings can be used as labels for things"
+          ]
+        },
+        {
+          "id": "py101-05-t3-iterating",
+          "title": "Iterating over collections",
+          "summary": "for loops over lists, dict keys, dict values, and items().",
+          "minutes": 5,
+          "requirements": [
+            "Has built a list and a dict",
+            "Comfort with for loops and enumerate()"
+          ]
+        },
+        {
+          "id": "py101-05-t4-comprehensions",
+          "title": "List comprehensions",
+          "summary": "A compact one-line for loop that builds a new list — when to reach for it.",
+          "minutes": 8,
+          "requirements": [
+            "Has written several for loops that build a list",
+            "Comfort with if-statements as filters"
+          ]
+        }
+      ],
+      "recap": "### Lists, dicts, and comprehensions — quick reference\n\n**Lists** — ordered, mutable, indexed from 0:\n```python\nnums = [10, 20, 30]\nnums[0]          # 10\nnums[-1]         # 30 (last)\nnums.append(40)  # [10, 20, 30, 40]\nnums[1] = 99     # [10, 99, 30, 40]\n```\n\n**Dictionaries** — key-value pairs, lookup by key:\n```python\nuser = {\"name\": \"Ada\", \"age\": 36}\nuser[\"name\"]            # \"Ada\"\nuser[\"email\"] = \"a@x\"   # add new key\ndel user[\"age\"]         # remove key\n\"name\" in user          # True\n```\n\n**Iterating**\n```python\nfor n in nums:                  # values\n    ...\nfor key in user:                # dict keys\n    ...\nfor key, value in user.items(): # both\n    ...\nfor i, n in enumerate(nums):    # index + value\n    ...\n```\n\n**List comprehensions** — a compact `for` that builds a new list:\n```python\nsquares = [n * n for n in range(10)]\nevens   = [n for n in nums if n % 2 == 0]\n```\n\nReach for a comprehension when the loop's only job is to build a list. If it's doing real work (side effects, multiple statements), keep the regular `for` loop."
     }
   ]
 }
